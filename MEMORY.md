@@ -58,6 +58,30 @@ The Qt/libmpv OpenGL integration also required:
 - `cmake --build build` completed successfully and produced `build/klyro`.
 - An offscreen startup smoke test ran successfully and was terminated after
   the timeout; no desktop window or media playback was claimed by this check.
+- A focused security review found no confirmed exploitable vulnerability.
+- It identified three uncertain risks: render/controller lifetime and
+  ownership, libmpv configuration/script trust, and terminal/log exposure.
+- The following hardening changes were applied and successfully rebuilt:
+  - libmpv user configuration and script loading are disabled at startup;
+  - libmpv terminal output is disabled and message logging is limited to warnings;
+  - the render item guards null mpv handles/framebuffers;
+  - the QML item/controller relationship clears and refreshes state when the
+    controller is destroyed.
+- The post-hardening offscreen startup smoke test remained running until the
+  expected timeout exit `124`; no startup crash was observed in that check.
+- Semgrep 1.190.0 was installed through pipx for local static-analysis use.
+
+## Repository and remote state
+
+- The repository is hosted at `https://github.com/nuel34/Klyros.git`.
+- `origin` is configured and `main` tracks `origin/main`.
+- The remote/main history was merged with the local application initial commit.
+- Security hardening source changes in `src/PlaybackController.cpp` and
+  `src/MpvVideoItem.cpp` were made after the last pushed merge and are still
+  local/unpushed.
+- The project memory update and Semgrep installation state are local until the
+  next commit/push requested in this session.
+- GitHub CLI authentication was completed for `nuel34` in the earlier session.
 
 ## Remaining work
 
@@ -65,6 +89,12 @@ The Qt/libmpv OpenGL integration also required:
 - Test OpenGL/GPU rendering and identify platform-specific fallback or context
   needs.
 - Test audio and representative media formats with real desktop playback.
+- Complete thread/race/lifetime validation for the Qt render thread and libmpv.
+- Validate malformed-media handling and consider fuzzing.
+- Run/address/undefined-behavior sanitizers.
+- Review whether disabling mpv configuration/scripts changes intended behavior
+  and document any supported opt-in configuration policy.
+- Push the security hardening changes after final review.
 - Expand error reporting and handling.
 - Add an automated test suite.
 - Continue toward feature completeness; the current application is only a
@@ -76,3 +106,5 @@ Before changing playback or rendering behavior, check the current Qt and
 libmpv versions and headers used by the target system. Keep CMake and README
 dependency notes aligned, and distinguish build/startup validation from
 interactive desktop playback validation.
+After security or lifecycle changes, update this file and README status as
+appropriate, rebuild, rerun smoke tests, and verify Git status before pushing.

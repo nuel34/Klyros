@@ -12,6 +12,9 @@ public:
     explicit MpvRenderer(mpv_handle *mpv)
         : m_mpv(mpv)
     {
+        if (!m_mpv)
+            return;
+
         mpv_opengl_init_params glParams{};
         glParams.get_proc_address = [](void *, const char *name) -> void * {
             auto *context = QOpenGLContext::currentContext();
@@ -43,6 +46,8 @@ public:
             return;
 
         auto *fbo = framebufferObject();
+        if (!fbo)
+            return;
         mpv_opengl_fbo glFbo{
             static_cast<int>(fbo->handle()),
             fbo->width(),
@@ -84,7 +89,20 @@ void MpvVideoItem::setController(PlaybackController *controller)
 {
     if (m_controller == controller)
         return;
+
+    if (m_controller)
+        disconnect(m_controller, &QObject::destroyed, this, nullptr);
+
     m_controller = controller;
+    if (m_controller) {
+        connect(m_controller, &QObject::destroyed, this, [this, controller](QObject *) {
+            if (m_controller == controller) {
+                m_controller = nullptr;
+                emit controllerChanged();
+                update();
+            }
+        });
+    }
     emit controllerChanged();
     update();
 }
