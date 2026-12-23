@@ -70,17 +70,45 @@ The Qt/libmpv OpenGL integration also required:
 - The post-hardening offscreen startup smoke test remained running until the
   expected timeout exit `124`; no startup crash was observed in that check.
 - Semgrep 1.190.0 was installed through pipx for local static-analysis use.
+- A Semgrep `--config=auto` scan completed successfully on 10 tracked Git
+  files: 52 rules ran, 0 findings, 0 blocking findings, and 0 scan errors.
+- A follow-up full-project scan after fail-secure and URL-handling fixes again
+  reported 0 findings across 10 tracked files with 52 rules.
+- Required libmpv options are now checked and failure destroys/clears the
+  handle before initialization continues. Initialization failure also
+  destroys/clears the handle. Non-local QUrls are rejected.
+- The follow-up project build succeeded and CTest found no tests. The
+  offscreen startup smoke test remained running until the expected timeout
+  exit 124.
+- This session is running in WSL2 with WSLg (`DISPLAY=:0`,
+  `wayland-0`, `/dev/dxg`) and is therefore capable of WSLg GPU smoke
+  testing when the host Intel GPU/WSLg driver stack is available. WSLg is
+  not equivalent to native X11 or native Wayland GPU validation.
+- WSLg diagnostic packages are installed. `glxinfo -B` reports direct
+  rendering through Mesa `llvmpipe` (software), not hardware acceleration.
+  `vulkaninfo --summary` could not open `/dev/dri/renderD128`.
+- Klyro remained running through 8-second timeouts under WSLg Wayland, XCB,
+  and offscreen Qt backends; no startup exit occurred before timeout.
+  This is not proof of hardware GPU rendering or native desktop behavior.
+- Native bare-metal or properly GPU-passthrough Linux desktop sessions remain
+  preferable for final X11/Wayland/GPU validation.
+- The detailed JSON/text reports were written to `/tmp/klyro-semgrep.json`
+  and `/tmp/klyro-semgrep.txt` for this session; they are temporary validation
+  artifacts, not repository files.
 
 ## Repository and remote state
 
 - The repository is hosted at `https://github.com/nuel34/Klyros.git`.
 - `origin` is configured and `main` tracks `origin/main`.
 - The remote/main history was merged with the local application initial commit.
-- Security hardening source changes in `src/PlaybackController.cpp` and
-  `src/MpvVideoItem.cpp` were made after the last pushed merge and are still
-  local/unpushed.
+- Earlier security hardening changes were pushed in commit `abb11fb`.
+- Follow-up fail-secure libmpv option handling and explicit remote-URL
+  rejection are currently local and not yet committed/pushed.
+- Repository policy is to develop every fix, debug session, and feature on a
+  dedicated branch and submit it through a pull request targeting `main`.
+  Guidance is recorded in `CONTRIBUTING.md` and `.github/PULL_REQUEST_TEMPLATE.md`.
 - The project memory update and Semgrep installation state are local until the
-  next commit/push requested in this session.
+  next commit/push.
 - GitHub CLI authentication was completed for `nuel34` in the earlier session.
 
 ## Remaining work
@@ -94,7 +122,7 @@ The Qt/libmpv OpenGL integration also required:
 - Run/address/undefined-behavior sanitizers.
 - Review whether disabling mpv configuration/scripts changes intended behavior
   and document any supported opt-in configuration policy.
-- Push the security hardening changes after final review.
+- Commit and push the follow-up security fixes after final report review.
 - Expand error reporting and handling.
 - Add an automated test suite.
 - Continue toward feature completeness; the current application is only a

@@ -15,16 +15,34 @@ PlaybackController::PlaybackController(QObject *parent)
         return;
     }
 
-    mpv_set_option_string(m_mpv, "config", "no");
-    mpv_set_option_string(m_mpv, "load-scripts", "no");
-    mpv_set_option_string(m_mpv, "terminal", "no");
-    mpv_set_option_string(m_mpv, "msg-level", "all=warn");
-    mpv_set_option_string(m_mpv, "audio-display", "no");
-    mpv_set_option_string(m_mpv, "vo", "libmpv");
-    mpv_set_option_string(m_mpv, "keep-open", "yes");
+    const struct Option {
+        const char *name;
+        const char *value;
+    } options[] = {
+        {"config", "no"},
+        {"load-scripts", "no"},
+        {"terminal", "no"},
+        {"msg-level", "all=warn"},
+        {"audio-display", "no"},
+        {"vo", "libmpv"},
+        {"keep-open", "yes"},
+    };
 
-    if (mpv_initialize(m_mpv) < 0)
+    for (const Option &option : options) {
+        if (mpv_set_option_string(m_mpv, option.name, option.value) < 0) {
+            emit errorOccurred(QStringLiteral("Unable to set required libmpv option."));
+            mpv_destroy(m_mpv);
+            m_mpv = nullptr;
+            return;
+        }
+    }
+
+    if (mpv_initialize(m_mpv) < 0) {
         emit errorOccurred(QStringLiteral("Unable to initialize libmpv."));
+        mpv_destroy(m_mpv);
+        m_mpv = nullptr;
+        return;
+    }
 
     mpv_observe_property(m_mpv, 0, "time-pos", MPV_FORMAT_DOUBLE);
     mpv_observe_property(m_mpv, 0, "duration", MPV_FORMAT_DOUBLE);
@@ -88,10 +106,15 @@ void PlaybackController::open(const QString &path)
 
 void PlaybackController::openUrl(const QUrl &url)
 {
-    if (url.isLocalFile())
-        open(url.toLocalFile());
-    else
-        open(url.toString());
+    if (!url.isValid() || url.isEmpty()) {
+        emit errorOccurred(QStringLiteral("Invalid media URL."));
+        return;
+    }
+    if (!url.isLocalFile()) {
+        emit errorOccurred(QStringLiteral("Remote media URLs are not supported."));
+        return;
+    }
+    open(url.toLocalFile());
 }
 
 void PlaybackController::togglePause()
