@@ -67,7 +67,11 @@ QString stateKey(const char *property)
 
 PlaybackController::PlaybackController(const QString &audioOutput, QObject *parent)
     : QObject(parent)
+#if QT_VERSION >= QT_VERSION_CHECK(6, 11, 0)
     , m_state(QQmlPropertyMap::create(this))
+#else
+    , m_state(new QQmlPropertyMap(this))
+#endif
 {
     for (const char *property : observedProperties)
         m_state->insert(stateKey(property), QVariant());
