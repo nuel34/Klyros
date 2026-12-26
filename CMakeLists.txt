@@ -80,7 +80,7 @@ target_link_libraries(media_probe PRIVATE klyrocore Qt6::Test)
 
 install(TARGETS klyro RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES share/klyro.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DOCDIR} RENAME copyright)
+install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/doc/klyro RENAME copyright)
 install(FILES share/klyro.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 
 include(cmake/Packaging.cmake)
