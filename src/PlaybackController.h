@@ -2,6 +2,7 @@
 
 #include <QObject>
 #include <QQmlPropertyMap>
+#include <QSet>
 #include <QString>
 #include <QVariant>
 #include <QtQml/qqmlregistration.h>
@@ -95,6 +96,7 @@ private:
 
     mpv_handle *m_mpv = nullptr;
     QQmlPropertyMap *m_state;
+    QSet<QString> m_adjusted; // Shown before mpv confirms them.
     bool m_hasVideo = false;
     bool m_awaitingRenderer = false;
     double m_pendingStart = -1;

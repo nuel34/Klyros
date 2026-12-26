@@ -274,6 +274,12 @@ void PlaybackController::set(const QString &property, const QVariant &value)
         text = value.toBool() ? "yes" : "no";
     const char *data = text.constData();
     mpv_set_property_async(m_mpv, 0, property.toLatin1().constData(), MPV_FORMAT_STRING, &data);
+
+    // mpv reports nothing if this undoes an adjust() it has not reported yet,
+    // so the value shown early has to be replaced here.
+    const QString key = stateKey(property.toLatin1().constData());
+    if (m_adjusted.contains(key))
+        m_state->insert(key, value);
 }
 
 void PlaybackController::adjust(const QString &property, double delta, double minimum, double maximum)
@@ -283,7 +289,7 @@ void PlaybackController::adjust(const QString &property, double delta, double mi
     const double next = std::round(qBound(minimum, current + delta, maximum) * 1000.0) / 1000.0;
     // Shown at once: a held key must build on its own last step, not on
     // whatever mpv has confirmed so far.
-    m_state->insert(QString(property).replace(u'-', u'_'), next);
+    m_adjusted.insert(QString(property).replace(u'-', u'_'));
     set(property, next);
 }
 
