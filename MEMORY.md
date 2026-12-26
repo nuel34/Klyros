@@ -30,6 +30,9 @@ in README.md.
   is a Qt type.
 - The player draws only on mpv's update callback. Calling `update()` from
   `render()` keeps the processor busy even when paused.
+- mpv reports nothing for a change that is undone at once, so a value shown before
+  mpv confirms it (`adjust()`) must also be replaced by `set()`.
+- `QCollator` ignores numeric order in the C locale.
 
 ## Policies
 
@@ -39,6 +42,8 @@ in README.md.
   filter graphs.
 - Web addresses are never written to the history, as they can hold tokens.
 - Changes go through a branch and a pull request (CONTRIBUTING.md).
+- `main` only accepts a pull request that CodeQL (GitHub's default setup) has scanned.
+- Release: raise the version in `CMakeLists.txt`, merge, then tag `main` as `v<version>`.
 
 ## Not done yet
 
