@@ -21,6 +21,9 @@ bool hasSuffix(const QString &path, const QSet<QString> &suffixes)
 void sortNaturally(QStringList &media)
 {
     QCollator collator;
+    // The C locale compares bytes and ignores the options below.
+    if (collator.locale().language() == QLocale::C)
+        collator.setLocale(QLocale(QLocale::English));
     collator.setNumericMode(true);
     collator.setCaseSensitivity(Qt::CaseInsensitive);
     std::stable_sort(media.begin(), media.end(), [&collator](const QString &a, const QString &b) {

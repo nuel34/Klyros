@@ -177,6 +177,18 @@ private slots:
         QVERIFY(!player.hasMedia());
     }
 
+    // mpv says nothing about a change undone before it could report it.
+    void quickResetIsShown()
+    {
+        PlaybackController player("null");
+        QTRY_COMPARE(player.state()->value("speed").toDouble(), 1.0);
+        for (int i = 0; i < 50; ++i) {
+            player.adjust("speed", 0.1, 0.25, 4);
+            player.set("speed", 1);
+            QTRY_COMPARE_WITH_TIMEOUT(player.state()->value("speed").toDouble(), 1.0, 1000);
+        }
+    }
+
     // The place in one file must never be reported, or saved, for another.
     void switchingFilesForgetsThePosition()
     {

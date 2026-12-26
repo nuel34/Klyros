@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(Klyro VERSION 0.2.0 LANGUAGES CXX)
+project(Klyro VERSION 0.2.0 LANGUAGES CXX
+    DESCRIPTION "Media player for Linux with a playlist, previews and a key for every action"
+    HOMEPAGE_URL "https://github.com/nuel34/Klyros")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -78,4 +80,7 @@ target_link_libraries(media_probe PRIVATE klyrocore Qt6::Test)
 
 install(TARGETS klyro RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES share/klyro.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/doc/klyro RENAME copyright)
 install(FILES share/klyro.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+
+include(cmake/Packaging.cmake)
