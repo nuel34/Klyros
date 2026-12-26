@@ -20,6 +20,7 @@ AbstractButton {
         text: control.text
         color: control.active ? Theme.accentText : Theme.text
         font.pixelSize: 12
+        textFormat: Text.PlainText
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
     }

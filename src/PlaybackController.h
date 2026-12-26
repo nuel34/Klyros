@@ -98,6 +98,9 @@ private:
     bool m_hasVideo = false;
     bool m_awaitingRenderer = false;
     double m_pendingStart = -1;
+    // While a file is opening, mpv may still report the previous one's position.
+    bool m_opening = false;
+    quint64 m_generation = 0;
     double m_position = 0.0;
     double m_duration = 0.0;
     QString m_mediaPath;

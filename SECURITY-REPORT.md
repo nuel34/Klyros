@@ -2,14 +2,55 @@
 
 **Review date:** 2026-12-23
 
-> **Later change (2026-12-26, version 0.2.0).** This review covers 0.1.0. Since
-> then http and https addresses can be opened on request, resolved with `yt-dlp`
-> where needed; every other scheme is still refused. The player also gained a
-> D-Bus interface (MPRIS), playlist parsing and a private history file. Tests
-> cover the address and playlist rules. The new code has not had a separate
-> security review.
+> **This first review covers 0.1.0 only.** Version 0.2.0 was tested separately;
+> see the next section.
 
-## Executive summary
+## Security test of 0.2.0 (2026-12-26)
+
+An attack test of Klyro's own code on one computer, against a local test
+server. It was done by Claude, which also wrote the 0.2.0 code, so it is not an
+independent review.
+
+### Found and fixed
+
+| Severity | Finding | Fix |
+|---|---|---|
+| High | A file named like a video, or a subtitle beside one, could really be a playlist. Opening it, or only previewing it, contacted web addresses or opened other local files. | References inside local files are refused. |
+| Medium | A stream from a web server could make the player open local files. | Streams may only use web protocols. |
+| Medium | Track and chapter titles were drawn as markup, so a title could load a web image. | Such text is always plain. |
+| Low | A bookmark on a web address saved the address, with any password or token in it. | Web addresses cannot be bookmarked. |
+| Low | A web address with a token could be shown as the title, on screen and over D-Bus. | The address without its query is shown. |
+| Low | A file name containing a line break added an extra entry to a saved playlist. | Such names are left out. |
+| Low | `settings.ini` was readable by other users of the computer. | Only the owner can read it. |
+| Low | Reading a named pipe as a playlist could hang the player, and playlists had no entry limit. | Only regular files are read, up to 20,000 entries. |
+| Low | The installed program looked for libraries beside itself. | Only system libraries are used; full RELRO and fortify are on. |
+
+The position of the previous file could also be reported for a newly opened one.
+
+### Checks
+
+- `tests/security_tests.cpp` keeps these attacks as tests, run by CTest.
+- 408 deliberately damaged files in 12 formats (`tests/media_probe.cpp`) and
+  abuse of the D-Bus interface, with the address and undefined-behaviour
+  sanitizers: no crash or memory error. libmpv, FFmpeg and Qt themselves were
+  not built with sanitizers, so errors inside them could go unnoticed.
+- Semgrep (`p/c`, `p/security-audit`, `p/secrets`): nothing reported. It has
+  little support for QML.
+- The Arch advisory list had no open entry for mpv, FFmpeg, libass, Qt or yt-dlp.
+
+### Remaining risk
+
+- FFmpeg, mpv and yt-dlp do the parsing and are not sandboxed: a flaw in them
+  would run with the user's rights. Keep them updated.
+- Opening a web address contacts that server and may start `yt-dlp`. An address
+  may point into the local network.
+- Any program in the user's session can control the player over D-Bus.
+- Not tested: real sites through `yt-dlp`, damaged files with hardware decoding,
+  X11, and long fuzzing.
+
+## Review of 0.1.0
+
+### Executive summary
 
 The full source and static security review found no confirmed exploitable
 vulnerability in the reviewed project. Two actionable hardening concerns were

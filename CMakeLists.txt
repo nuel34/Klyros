@@ -7,11 +7,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 include(GNUInstallDirs)
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 OpenGL DBus Test)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 OpenGL DBus Network Test)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(MPV REQUIRED IMPORTED_TARGET mpv)
 
 qt_standard_project_setup(REQUIRES 6.8)
+# Only the system's libraries, never ones found beside the installed program.
+set(CMAKE_SKIP_INSTALL_RPATH ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+add_compile_options(-fstack-protector-strong "$<$<CONFIG:Release,RelWithDebInfo>:-U_FORTIFY_SOURCE;-D_FORTIFY_SOURCE=3>")
+add_link_options(LINKER:-z,relro,-z,now)
 add_compile_options("$<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic>")
 
 # Compiling the QML ahead of time makes the player start faster, but takes most
@@ -55,9 +60,9 @@ qt_add_resources(klyro icon PREFIX / BASE share FILES share/klyro.svg)
 target_link_libraries(klyro PRIVATE klyrocore klyrocoreplugin)
 
 enable_testing()
-foreach(test core ui)
+foreach(test core ui security)
     qt_add_executable(${test}_tests tests/${test}_tests.cpp tests/TestMedia.h)
-    target_link_libraries(${test}_tests PRIVATE klyrocore klyrocoreplugin Qt6::Test)
+    target_link_libraries(${test}_tests PRIVATE klyrocore klyrocoreplugin Qt6::Network Qt6::Test)
     add_test(NAME ${test} COMMAND ${test}_tests)
     set_tests_properties(${test} PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;QT_FORCE_STDERR_LOGGING=1" TIMEOUT 90)
@@ -66,6 +71,10 @@ endforeach()
 # Needs a real display, so it is built but not part of ctest.
 qt_add_executable(render_tests tests/render_tests.cpp tests/TestMedia.h)
 target_link_libraries(render_tests PRIVATE klyrocore klyrocoreplugin Qt6::Test)
+
+# Tries files given on the command line, for checking formats and damaged media.
+qt_add_executable(media_probe tests/media_probe.cpp)
+target_link_libraries(media_probe PRIVATE klyrocore Qt6::Test)
 
 install(TARGETS klyro RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES share/klyro.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)

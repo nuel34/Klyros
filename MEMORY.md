@@ -46,3 +46,6 @@ in README.md.
 - No continuous integration.
 - Ideas: online subtitle search, second subtitle line, configurable keys,
   translations, playing discs.
+- mpv detects playlists by content, not by name. `access-references=no` for local
+  files is what stops a fake video from opening web addresses or other files, and
+  the lavf protocol list does the same for streams. Keep `security_tests` passing.

@@ -14,6 +14,7 @@
 namespace {
 
 constexpr quint64 screenshotReply = 1;
+constexpr quint64 firstGeneration = 1000; // Above the fixed reply numbers.
 constexpr int bandFrequencies[] = {31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000};
 
 const char *const observedProperties[] = {
@@ -105,6 +106,13 @@ PlaybackController::PlaybackController(const QString &audioOutput, QObject *pare
         {"input-vo-keyboard", "no"},
         // Web pages are resolved with yt-dlp, only for addresses the user opens.
         {"ytdl", "yes"},
+        // A stream's own parts may only come from the web, never from this computer.
+        {"demuxer-lavf-o", "protocol_whitelist=[http,https,tcp,tls,crypto,data,httpproxy]"},
+        // Subtitles beside a file are opened by themselves, so nothing may refer
+        // elsewhere unless load() allows it.
+        {"access-references", "no"},
+        {"load-unsafe-playlists", "no"},
+        {"tls-verify", "yes"},
     };
     for (const Option &option : options) {
         if (mpv_set_option_string(m_mpv, option.name, option.value) < 0) {
@@ -114,6 +122,11 @@ PlaybackController::PlaybackController(const QString &audioOutput, QObject *pare
             return;
         }
     }
+    // mpv's own overlays and menus are never shown here. Older versions lack
+    // some of these names, which is fine.
+    for (const char *script : {"load-stats-overlay", "load-console", "load-osd-console", "load-select",
+                               "load-positioning", "load-commands", "load-context-menu", "load-auto-profiles"})
+        mpv_set_option_string(m_mpv, script, "no");
     if (mpv_initialize(m_mpv) < 0) {
         mpv_destroy(m_mpv);
         m_mpv = nullptr;
@@ -158,12 +171,32 @@ void PlaybackController::processEvents()
             handleProperty(stateKey(change->name), value);
             break;
         }
+        case MPV_EVENT_GET_PROPERTY_REPLY: {
+            // An answer about a file that has been replaced since is dropped.
+            if (event->reply_userdata != firstGeneration + m_generation)
+                break;
+            const auto *reply = static_cast<mpv_event_property *>(event->data);
+            const QVariant value = event->error >= 0 && reply->format == MPV_FORMAT_NODE
+                ? fromNode(*static_cast<mpv_node *>(reply->data)) : QVariant();
+            const QString name = stateKey(reply->name);
+            if (name == u"time_pos") {
+                m_opening = false;
+                handleProperty(name, value);
+            } else {
+                m_duration = value.toDouble();
+                emit durationChanged();
+            }
+            break;
+        }
         case MPV_EVENT_FILE_LOADED:
+            // Asked for in this order, so the position's answer ends the opening.
+            for (const char *property : {"duration", "time-pos"})
+                mpv_get_property_async(m_mpv, firstGeneration + m_generation, property, MPV_FORMAT_NODE);
             emit mediaLoaded();
             break;
         case MPV_EVENT_END_FILE: {
             const auto *end = static_cast<mpv_event_end_file *>(event->data);
-            if (end->reason == MPV_END_FILE_REASON_ERROR)
+            if (end->reason == MPV_END_FILE_REASON_ERROR && hasMedia())
                 emit loadFailed(QString::fromUtf8(mpv_error_string(end->error)));
             break;
         }
@@ -190,9 +223,13 @@ void PlaybackController::handleProperty(const QString &name, const QVariant &new
     m_state->insert(name, value);
 
     if (name == u"time_pos") {
+        if (m_opening || !hasMedia() || !value.isValid())
+            return;
         m_position = value.toDouble();
         emit positionChanged();
     } else if (name == u"duration") {
+        if (m_opening || !hasMedia())
+            return;
         m_duration = value.toDouble();
         emit durationChanged();
     } else if (name == u"track_list") {
@@ -256,6 +293,8 @@ void PlaybackController::load(const QString &media, double startAt)
     if (!m_mpv || media.isEmpty())
         return;
     m_mediaPath = media;
+    m_opening = true;
+    ++m_generation;
     if (m_awaitingRenderer)
         m_pendingStart = startAt;
     else
@@ -272,8 +311,13 @@ void PlaybackController::sendLoad(double startAt)
 {
     clearLoop();
     set(QStringLiteral("pause"), false);
+    // mpv recognises playlists by their content, whatever the file is called, so
+    // a "video" could otherwise name web addresses or other files to open. Web
+    // pages and live streams do need to refer to their parts.
+    const bool web = !m_mediaPath.startsWith(u'/');
     command({QStringLiteral("loadfile"), m_mediaPath, QStringLiteral("replace"), QStringLiteral("-1"),
-             QStringLiteral("start=%1").arg(startAt, 0, 'f', 3)});
+             QStringLiteral("start=%1,access-references=%2")
+                 .arg(QString::number(startAt, 'f', 3), web ? QStringLiteral("yes") : QStringLiteral("no"))});
 }
 
 void PlaybackController::rendererReady()

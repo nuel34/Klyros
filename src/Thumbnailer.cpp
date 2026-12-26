@@ -75,7 +75,7 @@ void Thumbnailer::run()
         {"vo", "libmpv"}, {"aid", "no"}, {"sid", "no"}, {"pause", "yes"}, {"idle", "yes"},
         {"keep-open", "yes"}, {"hr-seek", "no"}, {"hwdec", "no"}, {"vd-lavc-threads", "2"},
         {"vd-lavc-skiploopfilter", "all"}, {"demuxer-max-bytes", "8MiB"}, {"demuxer-readahead-secs", "0"},
-        {"sws-fast", "yes"}, {"sub-auto", "no"}, {"osd-level", "0"},
+        {"access-references", "no"}, {"sws-fast", "yes"}, {"sub-auto", "no"}, {"osd-level", "0"},
     };
     for (const auto &option : options)
         mpv_set_option_string(mpv, option[0], option[1]);

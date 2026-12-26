@@ -36,6 +36,7 @@ MenuItem {
             color: Theme.text
             font.pixelSize: 13
             elide: Text.ElideMiddle
+            textFormat: Text.PlainText // Titles come from the file being played.
         }
         Text {
             id: keys

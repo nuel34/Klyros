@@ -272,13 +272,18 @@ QStringList Playlist::folderMedia(const QString &folder)
 
 QStringList Playlist::readM3u(const QString &path)
 {
+    if (!QFileInfo(path).isFile())
+        return {}; // Opening a pipe would wait forever.
     QFile file(path);
     // A playlist is a short text file; anything larger is not one.
     if (!file.open(QIODevice::ReadOnly) || file.size() > 8 * 1024 * 1024)
         return {};
     const QDir folder = QFileInfo(path).absoluteDir();
+    constexpr int maximumEntries = 20000;
     QStringList media;
     for (const QString &raw : QString::fromUtf8(file.readAll()).split(u'\n')) {
+        if (media.size() >= maximumEntries)
+            break;
         const QString line = raw.trimmed();
         if (line.isEmpty() || line.startsWith(u'#'))
             continue;
@@ -300,7 +305,10 @@ bool Playlist::writeM3u(const QString &path, const QStringList &media)
     if (!file.open(QIODevice::WriteOnly))
         return false;
     file.write("#EXTM3U\n");
-    for (const QString &item : media)
-        file.write(item.toUtf8() + '\n');
+    for (const QString &item : media) {
+        // The format has one entry per line, so such a name would become two.
+        if (!item.contains(u'\n') && !item.contains(u'\r'))
+            file.write(item.toUtf8() + '\n');
+    }
     return file.commit();
 }

@@ -69,6 +69,7 @@ Rectangle {
                 text: parent.label
                 color: parent.lit ? Theme.accent : Theme.dim
                 font { pixelSize: 10; bold: true }
+                textFormat: Text.PlainText
             }
         }
         Badge {

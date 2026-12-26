@@ -155,7 +155,7 @@ private slots:
         QTRY_VERIFY(player.position() >= 5);
         QVERIFY(player.hasVideo());
         QTRY_COMPARE(player.state()->value("track_list").toList().size(), 4);
-        QCOMPARE(player.state()->value("chapter_list").toList().size(), 2);
+        QTRY_COMPARE(player.state()->value("chapter_list").toList().size(), 2);
         QTRY_VERIFY(player.playing());
 
         player.togglePause();
@@ -175,6 +175,23 @@ private slots:
         QTRY_COMPARE(player.state()->value("ab_loop_a").toString(), "no");
         player.stop();
         QVERIFY(!player.hasMedia());
+    }
+
+    // The place in one file must never be reported, or saved, for another.
+    void switchingFilesForgetsThePosition()
+    {
+        PlaybackController player("null");
+        player.load(m_media.filePath("episode 1.mkv"), 15);
+        QTRY_VERIFY(player.position() > 15);
+        double highest = 0;
+        connect(&player, &PlaybackController::positionChanged, this, [&] { highest = qMax(highest, player.position()); });
+        for (int i = 0; i < 10; ++i) {
+            player.load(m_media.filePath(i % 2 ? "episode 1.mkv" : "episode 2.mkv"));
+            QTest::qWait(i * 12);
+        }
+        QTRY_VERIFY(player.position() > 0.3);
+        QVERIFY2(highest < 5, qPrintable(QString::number(highest)));
+        QTRY_VERIFY(player.duration() > 19);
     }
 
     void audioFiltersAreAccepted()

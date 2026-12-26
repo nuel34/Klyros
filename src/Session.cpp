@@ -1,6 +1,7 @@
 #include "Session.h"
 
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 
 namespace {
@@ -69,6 +70,8 @@ Session::~Session()
 {
     rememberPosition();
     storeSettings();
+    m_settings.sync();
+    QFile::setPermissions(m_settings.fileName(), QFile::ReadOwner | QFile::WriteOwner);
 }
 
 QString Session::title() const
@@ -77,7 +80,10 @@ QString Session::title() const
         return {};
     // A web page's address says little, so its title is used once it is known.
     const QString name = m_playback->state()->value(QStringLiteral("media_title")).toString();
-    if (Playlist::isWebAddress(m_playback->mediaPath()) && !name.isEmpty())
+    // Without one, mpv repeats the address, whose query may hold a private token.
+    const QString address = m_playback->mediaPath();
+    if (Playlist::isWebAddress(address) && !name.isEmpty() && !address.contains(name)
+        && !QUrl::fromPercentEncoding(address.toUtf8()).contains(name))
         return name;
     return Playlist::titleFor(m_playback->mediaPath());
 }
@@ -226,6 +232,11 @@ void Session::toggleBookmark()
 {
     if (!m_playback->hasMedia())
         return;
+    // An address can carry a password or a private token, so it is never saved.
+    if (Playlist::isWebAddress(m_playback->mediaPath())) {
+        emit notice(tr("Bookmarks are kept only for files on this computer"));
+        return;
+    }
     const bool added = m_history.toggleBookmark(m_playback->mediaPath(), m_playback->position());
     m_history.save();
     emit notice(added ? tr("Bookmark added") : tr("Bookmark removed"));
