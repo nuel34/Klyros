@@ -137,8 +137,13 @@ PlaybackController::PlaybackController(const QString &audioOutput, QObject *pare
         return;
     }
 
-    for (const char *property : observedProperties)
+    for (const char *property : observedProperties) {
+        // Listing the devices opens PipeWire, which can hang mpv where it is not
+        // running, as in a container. The tests' silent output has none to list.
+        if (audioOutput == u"null" && qstrcmp(property, "audio-device-list") == 0)
+            continue;
         mpv_observe_property(m_mpv, 0, property, MPV_FORMAT_NODE);
+    }
 
     // Called on an mpv thread, which must not call back into mpv.
     mpv_set_wakeup_callback(m_mpv, [](void *self) {

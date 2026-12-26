@@ -32,6 +32,9 @@ in README.md.
   `render()` keeps the processor busy even when paused.
 - mpv reports nothing for a change that is undone at once, so a value shown before
   mpv confirms it (`adjust()`) must also be replaced by `set()`.
+- Listing audio devices opens PipeWire. Where it is installed but not running,
+  libpipewire can deadlock while closing and hang mpv (seen on Ubuntu 26.04).
+  The tests avoid it; the player itself cannot.
 - `QCollator` ignores numeric order in the C locale.
 
 ## Policies
