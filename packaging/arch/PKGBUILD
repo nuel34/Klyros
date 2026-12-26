@@ -1,0 +1,25 @@
+# Built from the checkout by packaging/build.sh, which sets the version.
+pkgname=klyro
+pkgver=${KLYRO_VERSION:?run packaging/build.sh}
+pkgrel=1
+pkgdesc='Media player for Linux with a playlist, previews and a key for every action'
+arch=(x86_64)
+url='https://github.com/nuel34/Klyros'
+license=('GPL-3.0-or-later')
+depends=(gcc-libs glibc hicolor-icon-theme mpv qt6-base qt6-declarative qt6-svg qt6-wayland)
+makedepends=(cmake)
+optdepends=('xdg-desktop-portal: file dialogs' 'yt-dlp: play web pages')
+options=(!debug)
+
+build() {
+    cmake -S "$KLYRO_SOURCE" -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+    cmake --build build --parallel "${KLYRO_JOBS:-$(nproc)}"
+}
+
+check() {
+    ctest --test-dir build --output-on-failure -j3
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install build
+}

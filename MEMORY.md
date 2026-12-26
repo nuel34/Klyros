@@ -43,7 +43,7 @@ in README.md.
 ## Not done yet
 
 - X11 has not been tried, nor long sessions or damaged media beyond the tests.
-- No continuous integration.
+- Packages are not signed, and there is none for ARM, Flatpak or AppImage.
 - Ideas: online subtitle search, second subtitle line, configurable keys,
   translations, playing discs.
 - mpv detects playlists by content, not by name. `access-references=no` for local

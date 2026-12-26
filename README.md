@@ -44,6 +44,22 @@ F1 shows the full list in the player.
 | F3 / F2 / Ctrl+U | Open files / folder / web address |
 | F6 / F7 / Tab | Playlist / control panel / information |
 
+## Install
+
+Packages are on the [releases page](https://github.com/nuel34/Klyros/releases),
+for 64-bit Intel and AMD computers. Download the one for your system, then:
+
+```sh
+sudo apt install ./klyro_*debian13_amd64.deb        # Debian 13
+sudo apt install ./klyro_*ubuntu26.04_amd64.deb     # Ubuntu 26.04
+sudo dnf install ./klyro-*.fc44.x86_64.rpm          # Fedora 44
+sudo pacman -U klyro-*-x86_64.pkg.tar.zst           # Arch, fully updated
+```
+
+Older releases such as Ubuntu 24.04 have a Qt that is too old. Fedora's own
+FFmpeg leaves out some formats, H.264 among them; RPM Fusion has the full one.
+The packages are not signed; `SHA256SUMS` lists their checksums.
+
 ## Build
 
 Needs Qt 6.8 or newer, libmpv, CMake and a C++20 compiler.
@@ -60,7 +76,8 @@ cmake --build build -j
 cmake --install build --prefix ~/.local
 ```
 
-The Arch packages are the ones it is developed with; the Debian list is untested.
+`packaging/build.sh` builds, tests and packages it in a container; its first lines
+show how. Pushing a tag such as `v0.2.0` publishes a release.
 
 ## Develop and test
 
@@ -73,6 +90,10 @@ The tests make their own clip with `ffmpeg` and run without a display or sound.
 They have no OpenGL there, so after a change to drawing also run
 `build-dev/render_tests` on a desktop: it checks that video really appears. `KLYRO_SHOTS=<folder>` makes the interface test save pictures of it.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the change workflow.
+
+## License
+
+GPL-3.0-or-later, see [LICENSE](LICENSE).
 
 ## Known limits
 
