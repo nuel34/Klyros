@@ -2,6 +2,13 @@
 
 **Review date:** 2026-12-23
 
+> **Later change (2026-12-26, version 0.2.0).** This review covers 0.1.0. Since
+> then http and https addresses can be opened on request, resolved with `yt-dlp`
+> where needed; every other scheme is still refused. The player also gained a
+> D-Bus interface (MPRIS), playlist parsing and a private history file. Tests
+> cover the address and playlist rules. The new code has not had a separate
+> security review.
+
 ## Executive summary
 
 The full source and static security review found no confirmed exploitable
