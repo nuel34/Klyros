@@ -10,5 +10,14 @@ A compact, keyboard-friendly media player for Linux, built with Qt 6 and libmpv.
 64-bit Intel and AMD only. Older systems such as Ubuntu 24.04 have a Qt that is
 too old. On Fedora, H.264 and some other formats need FFmpeg from RPM Fusion.
 
-The packages are not signed. To check a download:
-`sha256sum --ignore-missing -c SHA256SUMS`
+## Checking a download
+
+The packages are signed with the key in `klyro-signing-key.asc`. Its fingerprint is
+`1666 C2C2 4F34 0AF0 6494 6097 4541 E0A1 407D 634F`.
+
+- **Fedora:** `sudo rpm --import klyro-signing-key.asc`, then `rpm -K <file>`
+- **Arch:** `sudo pacman-key --add klyro-signing-key.asc`, then
+  `sudo pacman-key --lsign-key 1666C2C24F340AF0649460974541E0A1407D634F`. Keep the `.sig` file next to
+  the package, and check it with `pacman-key --verify <file>.sig`.
+- **Debian, Ubuntu:** `gpg --import klyro-signing-key.asc`, then
+  `gpg --verify SHA256SUMS.asc SHA256SUMS` and `sha256sum --ignore-missing -c SHA256SUMS`

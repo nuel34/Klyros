@@ -49,11 +49,14 @@ in README.md.
   docs, app, store text or releases, and never copy their icons, skins or text.
 - `main` only accepts a pull request that CodeQL (GitHub's default setup) has scanned.
 - Release: raise the version in `CMakeLists.txt`, merge, then tag `main` as `v<version>`.
+- Releases are signed by `packaging/sign.sh` with the GitHub secret `KLYRO_SIGNING_KEY`. The
+  key belongs to Klyro alone and its private half must never enter a repository. A release
+  stops if signing fails; never publish it unsigned.
 
 ## Not done yet
 
 - X11 has not been tried, nor long sessions or damaged media beyond the tests.
-- Packages are not signed, and there is none for ARM, Flatpak or AppImage.
+- There are no packages for ARM, Flatpak or AppImage.
 - Ideas: online subtitle search, second subtitle line, configurable keys,
   translations, playing discs.
 - mpv detects playlists by content, not by name. `access-references=no` for local
