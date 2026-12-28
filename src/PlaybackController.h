@@ -93,6 +93,8 @@ private:
     void handleProperty(const QString &name, const QVariant &value);
     void applyAudioFilters();
     void sendLoad(double startAt);
+    bool mayOpen(const QString &address) const;
+    void checkAddress(quint64 hook);
 
     mpv_handle *m_mpv = nullptr;
     QQmlPropertyMap *m_state;

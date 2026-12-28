@@ -16,6 +16,30 @@
 
 Q_IMPORT_QML_PLUGIN(KlyroPlugin)
 
+// Stands in for yt-dlp while it exists, and notes how it was called.
+class FakeYtDlp
+{
+    QTemporaryDir m_folder;
+    QByteArray m_path = qgetenv("PATH");
+
+public:
+    explicit FakeYtDlp(const QString &script)
+    {
+        QFile file(m_folder.filePath("yt-dlp"));
+        if (!file.open(QIODevice::WriteOnly))
+            qFatal("could not write the stand-in for yt-dlp");
+        file.write(("#!/bin/sh\necho \"$*\" >> '" + m_folder.filePath("calls") + "'\n" + script).toUtf8());
+        file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        qputenv("PATH", m_folder.path().toUtf8() + ':' + m_path);
+    }
+    ~FakeYtDlp() { qputenv("PATH", m_path); }
+    QString calls() const
+    {
+        QFile file(m_folder.filePath("calls"));
+        return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()) : QString();
+    }
+};
+
 // Hostile files, names and servers. A server on this machine records every
 // contact, so anything that reaches out without being asked to is caught.
 class SecurityTests : public QObject
@@ -184,6 +208,71 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(!m_requests.isEmpty(), 8000);
         QTest::qWait(1500);
         QVERIFY2(!player.state()->value("audio_codec_name").isValid(), "a server made the player open a local file");
+    }
+
+    // A page's entries go through mpv's yt-dlp script, which before mpv 0.42 let
+    // a line break add any address at all (CVE-2026-123095). The first line plays,
+    // as the player gives up on a page whose first entry fails.
+    void pagesCannotAddOtherAddresses_data()
+    {
+        QTest::addColumn<QString>("entry");
+        QTest::addColumn<bool>("plays");
+        QTest::newRow("local file") << canary("short.wav") + "\\n" + m_folder.filePath("private.mkv") << false;
+        QTest::newRow("file address") << canary("short.wav") + "\\nfile://" + m_folder.filePath("private.mkv") << false;
+        QTest::newRow("filter input") << canary("short.wav") + "\\nav://lavfi:sine=d=5" << false;
+        QTest::newRow("ordinary entry") << canary("clip.mkv") << true;
+    }
+    void pagesCannotAddOtherAddresses()
+    {
+        QFETCH(QString, entry);
+        QFETCH(bool, plays);
+        QFile clip(m_folder.filePath("private.mkv"));
+        QVERIFY(clip.open(QIODevice::ReadOnly));
+        const auto answer = [](const QByteArray &type, const QByteArray &body) {
+            return "HTTP/1.1 200 OK\r\nContent-Type: " + type + "\r\nContent-Length: " + QByteArray::number(body.size())
+                + "\r\nConnection: close\r\n\r\n" + body;
+        };
+        m_replies["/page"] = answer("text/html", "<html><body>A page</body></html>");
+        // A fifth of a second of silence: 8 kHz, one byte a sample.
+        m_replies["/short.wav"] = answer("audio/wav", QByteArray::fromHex("524946466406000057415645666d7420100000000100010040"
+            "1f0000401f00000100080064617461" "40060000") + QByteArray(1600, char(0x80)));
+        m_replies["/clip.mkv"] = answer("video/x-matroska", clip.readAll());
+
+        FakeYtDlp ytDlp("case \"$*\" in *--version*) echo 2026.12.12; exit ;; */page*) ;; *) exit 1 ;; esac\n"
+                        "cat <<'END'\n{\"_type\": \"playlist\", \"title\": \"x\", \"extractor\": \"x\", \"webpage_url\": \""
+                        + canary("page") + "\", \"entries\": [{\"title\": \"a\", \"url\": \"" + entry
+                        + "\"}, {\"title\": \"b\", \"url\": \"" + canary("missing") + "\"}]}\nEND\n");
+        PlaybackController player("null");
+        Playlist list;
+        Session session(&player, &list, m_folder.filePath("config"));
+        // Polled: the map tells of changes made in QML only.
+        const auto format = [&player] { return player.state()->value("file_format").toString(); };
+        QVERIFY(session.openAddress(canary("page")));
+        QTRY_VERIFY_WITH_TIMEOUT(ytDlp.calls().contains("/page"), 8000);
+        if (plays) {
+            QTRY_VERIFY_WITH_TIMEOUT(format().contains("mkv"), 8000);
+        } else {
+            QElapsedTimer timer;
+            for (timer.start(); timer.elapsed() < 3000; QTest::qWait(10)) {
+                QVERIFY2(format().isEmpty() || format() == "wav", qPrintable("a page made the player open " + format()));
+            }
+        }
+    }
+
+    void oldYtDlpIsReported()
+    {
+        for (const bool old : {true, false}) {
+            FakeYtDlp ytDlp(old ? "echo 2025.04.30\n" : "echo 2026.06.09\n");
+            PlaybackController player("null");
+            Playlist list;
+            Session session(&player, &list, m_folder.filePath("config"));
+            QStringList notices;
+            connect(&session, &Session::notice, this, [&](const QString &text) { notices.append(text); });
+            session.openAddress(canary("missing"));
+            QTRY_VERIFY(ytDlp.calls().contains("--version"));
+            QTest::qWait(400);
+            QCOMPARE(notices.join(' ').contains("security holes"), old);
+        }
     }
 
     // Names inside a file are shown in menus and must stay plain text.

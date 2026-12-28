@@ -17,7 +17,8 @@ every action. Built with Qt 6 and libmpv.
   drop on the window. Timing, size and position can be changed.
 - **More**: repeat a section, step by frame, save a picture, crop to fill,
   rotate, aspect ratio, media information.
-- **Web addresses** (Ctrl+U), http and https. Pages need `yt-dlp`.
+- **Web addresses** (Ctrl+U), http and https. Pages need `yt-dlp`;
+  keep it updated.
 - **Desktop**: media keys, and the screen stays on while a video plays.
 
 Pictures are saved in `Pictures/Klyro`. Settings and history are in

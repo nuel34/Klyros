@@ -137,6 +137,9 @@ PlaybackController::PlaybackController(const QString &audioOutput, QObject *pare
         return;
     }
 
+    // Ahead of mpv's own yt-dlp script, which waits at 10.
+    mpv_hook_add(m_mpv, 0, "on_load", 0);
+
     for (const char *property : observedProperties) {
         // Listing the devices opens PipeWire, which can hang mpv where it is not
         // running, as in a container. The tests' silent output has none to list.
@@ -209,6 +212,9 @@ void PlaybackController::processEvents()
                 emit loadFailed(QString::fromUtf8(mpv_error_string(end->error)));
             break;
         }
+        case MPV_EVENT_HOOK:
+            checkAddress(static_cast<mpv_event_hook *>(event->data)->id);
+            break;
         case MPV_EVENT_COMMAND_REPLY:
             if (event->reply_userdata == screenshotReply) {
                 if (event->error < 0)
@@ -333,6 +339,37 @@ void PlaybackController::sendLoad(double startAt)
     command({QStringLiteral("loadfile"), m_mediaPath, QStringLiteral("replace"), QStringLiteral("-1"),
              QStringLiteral("start=%1,access-references=%2")
                  .arg(QString::number(startAt, 'f', 3), web ? QStringLiteral("yes") : QStringLiteral("no"))});
+}
+
+// A web page can turn into a playlist, whose entries mpv opens by itself. Before
+// 0.42, mpv let a page smuggle in files of this computer and inputs that load
+// libraries (CVE-2026-123095), so each address is checked here, whatever the version.
+bool PlaybackController::mayOpen(const QString &address) const
+{
+    if (!hasMedia())
+        return false;
+    if (address == m_mediaPath)
+        return true;
+    if (m_mediaPath.startsWith(u'/'))
+        return false;
+    const auto starts = [&address](QLatin1StringView scheme) { return address.startsWith(scheme, Qt::CaseInsensitive); };
+    // ytdl:// is how mpv's script marks what yt-dlp has to look up.
+    return starts(QLatin1StringView("http://")) || starts(QLatin1StringView("https://"))
+        || starts(QLatin1StringView("ytdl://"));
+}
+
+// mpv waits until the hook is continued, so the answer cannot come too late.
+void PlaybackController::checkAddress(quint64 hook)
+{
+    char *address = mpv_get_property_string(m_mpv, "stream-open-filename");
+    if (!mayOpen(QString::fromUtf8(address))) {
+        qWarning("Refused an address that was not asked for");
+        // Nothing handles this, so mpv reports a failure and goes on.
+        if (mpv_set_property_string(m_mpv, "stream-open-filename", "refused://") < 0)
+            mpv_command_string(m_mpv, "stop");
+    }
+    mpv_free(address);
+    mpv_hook_continue(m_mpv, hook);
 }
 
 void PlaybackController::rendererReady()

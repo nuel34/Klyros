@@ -5,6 +5,19 @@
 > **This first review covers 0.1.0 only.** Version 0.2.0 was tested separately;
 > see the next section.
 
+## Update for 0.2.1 (2026-12-28)
+
+A check of Klyro's libraries against public vulnerability lists, also done by Claude.
+
+| Severity | Finding | Fix |
+|---|---|---|
+| High | A malicious web page looked up with yt-dlp could make the player open files on this computer and mpv's filter inputs (CVE-2026-123095, mpv before 0.42). The advisory says this can run code. Reproduced in Klyro with mpv 0.40 on Debian 13 and 0.41 on Fedora 44, and in mpv 0.41 on Ubuntu 26.04. | Klyro checks each address just before mpv opens it. Only the chosen media and web addresses pass, whatever the mpv version. |
+| Low | Distributions may carry a yt-dlp with known holes. | Klyro says so when a web address is opened with one from before 2026.06.09. |
+
+Remaining: mpv 0.42 also made its yt-dlp script stricter about subtitle text and
+durations. Klyro cannot check those on older versions. They need a site whose
+data passes through yt-dlp unchanged, and no such case is known.
+
 ## Security test of 0.2.0 (2026-12-26)
 
 An attack test of Klyro's own code on one computer, against a local test
