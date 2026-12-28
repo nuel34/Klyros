@@ -205,7 +205,14 @@ ApplicationWindow {
             anchors.centerIn: video
             visible: !playback.hasMedia
             spacing: 14
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Playfern"; color: Theme.border; font { pixelSize: 44; bold: true } }
+            Image {
+                objectName: "startLogo"
+                anchors.horizontalCenter: parent.horizontalCenter
+                source: "playfern.svg"
+                sourceSize { width: 112; height: 112 }
+                visible: video.height > 240 // A small window has room for the words only.
+            }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Playfern"; color: Theme.text; font { pixelSize: 44; bold: true } }
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Drop a video here, or press F3 to open one"); color: Theme.dim; font.pixelSize: 13 }
         }
 

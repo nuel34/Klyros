@@ -24,7 +24,7 @@ int main(int argc, char **argv)
     QGuiApplication::setApplicationDisplayName(QStringLiteral("Playfern"));
     QGuiApplication::setApplicationVersion(QStringLiteral(PLAYFERN_VERSION));
     QGuiApplication::setDesktopFileName(QStringLiteral("playfern"));
-    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/playfern.svg")));
+    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/qt/qml/Playfern/playfern.svg")));
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
     QCommandLineParser parser;

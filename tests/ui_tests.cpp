@@ -68,8 +68,13 @@ private slots:
         m_window->requestActivate();
         QTRY_VERIFY(m_window->isActive());
 
+        auto *logo = m_window->findChild<QQuickItem *>("startLogo");
+        QVERIFY(logo && logo->isVisible());
+        QTRY_COMPARE(logo->property("status").toInt(), 1); // Image.Ready
+        shot("start");
         m_session->open({m_folder.filePath("clip 1.mkv")});
         QTRY_VERIFY(m_player->position() > 0.1);
+        QVERIFY(!logo->isVisible());
         m_player->setPaused(true);
         QTRY_VERIFY(!m_player->playing());
     }
