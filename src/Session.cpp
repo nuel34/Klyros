@@ -77,6 +77,13 @@ Session::~Session()
     QFile::setPermissions(m_settings.fileName(), QFile::ReadOwner | QFile::WriteOwner);
 }
 
+void Session::adoptFolder(const QString &former, const QString &folder)
+{
+    // Moved, not copied: a forgotten copy would outlive "Clear history".
+    if (!QFileInfo::exists(folder) && QFileInfo(former).isDir() && !QDir().rename(former, folder))
+        qWarning("Could not take over the settings in %s", qUtf8Printable(former));
+}
+
 QString Session::title() const
 {
     if (!m_playback->hasMedia())

@@ -12,7 +12,7 @@
 #include <QtQml/qqmlextensionplugin.h>
 #include <QtTest>
 
-Q_IMPORT_QML_PLUGIN(KlyroPlugin)
+Q_IMPORT_QML_PLUGIN(PlayfernPlugin)
 
 // Checks the picture itself, in the real window with real OpenGL.
 class RenderTests : public QObject
@@ -37,7 +37,7 @@ private slots:
             {"playback", QVariant::fromValue(&player)}, {"playlist", QVariant::fromValue(&list)},
             {"session", QVariant::fromValue(&session)}, {"picker", QVariant::fromValue(&picker)},
             {"thumbnails", QVariant::fromValue(&thumbnails)}});
-        engine.loadFromModule("Klyro", "Main");
+        engine.loadFromModule("Playfern", "Main");
         auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0));
         QVERIFY(window);
         // As from the command line: before the window has drawn anything.

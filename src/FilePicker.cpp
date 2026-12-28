@@ -29,7 +29,7 @@ void FilePicker::show(Purpose purpose)
 
     // The answer's address is worked out first and listened to before asking,
     // so a fast answer cannot be missed.
-    const QString token = QStringLiteral("klyro%1").arg(QRandomGenerator::global()->generate());
+    const QString token = QStringLiteral("playfern%1").arg(QRandomGenerator::global()->generate());
     const QString sender = bus.baseService().mid(1).replace(u'.', u'_');
     m_request = QStringLiteral("/org/freedesktop/portal/desktop/request/%1/%2").arg(sender, token);
     bus.connect(service, m_request, requestInterface, QStringLiteral("Response"),

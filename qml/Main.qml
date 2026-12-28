@@ -23,7 +23,7 @@ ApplicationWindow {
     visible: true
     color: "black"
     flags: Qt.Window | Qt.FramelessWindowHint
-    title: session.title ? session.title + " - Klyro" : "Klyro"
+    title: session.title ? session.title + " - Playfern" : "Playfern"
 
     onClosing: {
         session.saveSetting("playlistOpen", playlistOpen)
@@ -205,7 +205,7 @@ ApplicationWindow {
             anchors.centerIn: video
             visible: !playback.hasMedia
             spacing: 14
-            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Klyro"; color: Theme.border; font { pixelSize: 44; bold: true } }
+            Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Playfern"; color: Theme.border; font { pixelSize: 44; bold: true } }
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: qsTr("Drop a video here, or press F3 to open one"); color: Theme.dim; font.pixelSize: 13 }
         }
 

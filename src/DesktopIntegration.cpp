@@ -9,7 +9,7 @@
 namespace {
 
 const QString mprisPath = QStringLiteral("/org/mpris/MediaPlayer2");
-const QString trackPath = QStringLiteral("/org/klyro/track");
+const QString trackPath = QStringLiteral("/org/playfern/track");
 
 QDBusMessage screenSaverCall(const QString &method)
 {
@@ -33,7 +33,7 @@ DesktopIntegration::DesktopIntegration(PlaybackController *playback, Playlist *p
     if (!bus.isConnected())
         return;
     bus.registerObject(mprisPath, this);
-    const QString name = QStringLiteral("org.mpris.MediaPlayer2.klyro");
+    const QString name = QStringLiteral("org.mpris.MediaPlayer2.playfern");
     if (!bus.registerService(name)) // A second window needs a name of its own.
         bus.registerService(name + QStringLiteral(".instance%1").arg(QCoreApplication::applicationPid()));
 
@@ -61,7 +61,7 @@ void DesktopIntegration::updateInhibitor()
         return;
     }
     QDBusMessage call = screenSaverCall(QStringLiteral("Inhibit"));
-    call << QStringLiteral("Klyro") << tr("Playing a video");
+    call << QStringLiteral("Playfern") << tr("Playing a video");
     m_waiting = true;
     auto *watcher = new QDBusPendingCallWatcher(bus.asyncCall(call), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this](QDBusPendingCallWatcher *done) {

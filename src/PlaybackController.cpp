@@ -445,13 +445,13 @@ void PlaybackController::screenshot(bool withSubtitles)
 {
     if (!hasVideo())
         return;
-    const QDir folder(QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + QStringLiteral("/Klyro"));
+    const QDir folder(QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + QStringLiteral("/Playfern"));
     if (!folder.mkpath(QStringLiteral("."))) {
         emit errorOccurred(tr("Could not create %1").arg(folder.path()));
         return;
     }
     m_screenshotPath = folder.filePath(
-        QStringLiteral("klyro-%1.png").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss-zzz"))));
+        QStringLiteral("playfern-%1.png").arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss-zzz"))));
     command({QStringLiteral("screenshot-to-file"), m_screenshotPath,
              withSubtitles ? QStringLiteral("subtitles") : QStringLiteral("video")}, screenshotReply);
 }

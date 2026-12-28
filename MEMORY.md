@@ -1,4 +1,8 @@
-# Klyro project notes
+# Playfern project notes
+
+Called Klyro (repository Klyros) until 0.2.1. Never create a new repository named
+Klyros: GitHub forwards the old links only while the name is free. The signing key and
+its GitHub secret keep the old name, so that a check of an older release still works.
 
 Decisions that are not obvious from the code. How to use, build and test it is
 in README.md.
@@ -48,12 +52,12 @@ in README.md.
   `PlaybackController` checks each one, as mpv before 0.42 did not (CVE-2026-123095).
 - Web addresses are never written to the history, as they can hold tokens.
 - Changes go through a branch and a pull request (CONTRIBUTING.md).
-- Describe Klyro by what it does. Do not name or compare it to other players in the
+- Describe Playfern by what it does. Do not name or compare it to other players in the
   docs, app, store text or releases, and never copy their icons, skins or text.
 - `main` only accepts a pull request that CodeQL (GitHub's default setup) has scanned.
 - Release: raise the version in `CMakeLists.txt`, merge, then tag `main` as `v<version>`.
 - Releases are signed by `packaging/sign.sh` with the GitHub secret `KLYRO_SIGNING_KEY`. The
-  key belongs to Klyro alone and its private half must never enter a repository. A release
+  key belongs to Playfern alone and its private half must never enter a repository. A release
   stops if signing fails; never publish it unsigned.
 
 ## Not done yet

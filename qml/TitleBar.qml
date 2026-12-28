@@ -24,7 +24,7 @@ Rectangle {
     Text {
         id: brand
         anchors { left: menuButton.right; leftMargin: 6; verticalCenter: parent.verticalCenter }
-        text: "Klyro"
+        text: "Playfern"
         color: Theme.accent
         font { pixelSize: 13; bold: true }
     }

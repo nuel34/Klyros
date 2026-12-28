@@ -12,7 +12,7 @@ inline bool makeClip(const QString &folder, const QString &name, int seconds = 2
     QFile chapters(folder + "/source.ffmeta");
     if (!subtitles.open(QIODevice::WriteOnly) || !chapters.open(QIODevice::WriteOnly))
         return false;
-    subtitles.write("1\n00:00:00,000 --> 00:00:19,000\nHello from Klyro\n");
+    subtitles.write("1\n00:00:00,000 --> 00:00:19,000\nHello from Playfern\n");
     chapters.write(";FFMETADATA1\n[CHAPTER]\nTIMEBASE=1/1\nSTART=0\nEND=8\ntitle=Opening\n"
                    "[CHAPTER]\nTIMEBASE=1/1\nSTART=8\nEND=20\ntitle=Middle\n");
     subtitles.close();

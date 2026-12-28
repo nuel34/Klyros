@@ -12,7 +12,7 @@
 #include <QStandardPaths>
 #include <QtQml/qqmlextensionplugin.h>
 
-Q_IMPORT_QML_PLUGIN(KlyroPlugin)
+Q_IMPORT_QML_PLUGIN(PlayfernPlugin)
 
 int main(int argc, char **argv)
 {
@@ -20,11 +20,11 @@ int main(int argc, char **argv)
     QQuickWindow::setGraphicsApi(QSGRendererInterface::OpenGL);
 
     QGuiApplication app(argc, argv);
-    QGuiApplication::setApplicationName(QStringLiteral("klyro"));
-    QGuiApplication::setApplicationDisplayName(QStringLiteral("Klyro"));
-    QGuiApplication::setApplicationVersion(QStringLiteral(KLYRO_VERSION));
-    QGuiApplication::setDesktopFileName(QStringLiteral("klyro"));
-    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/klyro.svg")));
+    QGuiApplication::setApplicationName(QStringLiteral("playfern"));
+    QGuiApplication::setApplicationDisplayName(QStringLiteral("Playfern"));
+    QGuiApplication::setApplicationVersion(QStringLiteral(PLAYFERN_VERSION));
+    QGuiApplication::setDesktopFileName(QStringLiteral("playfern"));
+    QGuiApplication::setWindowIcon(QIcon(QStringLiteral(":/playfern.svg")));
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
     QCommandLineParser parser;
@@ -40,11 +40,14 @@ int main(int argc, char **argv)
     // go before the player it draws from.
     PlaybackController playback;
     if (!playback.available()) {
-        qCritical("Klyro could not start libmpv");
+        qCritical("Playfern could not start libmpv");
         return 1;
     }
     Playlist playlist;
-    Session session(&playback, &playlist, QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation));
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
+    // The player was called Klyro until 0.2.1.
+    Session::adoptFolder(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QStringLiteral("/klyro"), folder);
+    Session session(&playback, &playlist, folder);
     DesktopIntegration desktop(&playback, &playlist, &session);
     FilePicker picker;
     Thumbnailer thumbnails;
@@ -57,7 +60,7 @@ int main(int argc, char **argv)
         {QStringLiteral("picker"), QVariant::fromValue(&picker)},
         {QStringLiteral("thumbnails"), QVariant::fromValue(&thumbnails)},
     });
-    engine.loadFromModule("Klyro", "Main");
+    engine.loadFromModule("Playfern", "Main");
     if (engine.rootObjects().isEmpty())
         return 1;
 

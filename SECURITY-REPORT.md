@@ -1,4 +1,6 @@
-# Klyro Security Review Report
+# Playfern Security Review Report
+
+Playfern was called Klyro until version 0.2.1.
 
 **Review date:** 2026-12-23
 
@@ -7,20 +9,20 @@
 
 ## Update for 0.2.1 (2026-12-28)
 
-A check of Klyro's libraries against public vulnerability lists, also done by Claude.
+A check of Playfern's libraries against public vulnerability lists, also done by Claude.
 
 | Severity | Finding | Fix |
 |---|---|---|
-| High | A malicious web page looked up with yt-dlp could make the player open files on this computer and mpv's filter inputs (CVE-2026-123095, mpv before 0.42). The advisory says this can run code. Reproduced in Klyro with mpv 0.40 on Debian 13 and 0.41 on Fedora 44, and in mpv 0.41 on Ubuntu 26.04. | Klyro checks each address just before mpv opens it. Only the chosen media and web addresses pass, whatever the mpv version. |
-| Low | Distributions may carry a yt-dlp with known holes. | Klyro says so when a web address is opened with one from before 2026.06.09. |
+| High | A malicious web page looked up with yt-dlp could make the player open files on this computer and mpv's filter inputs (CVE-2026-123095, mpv before 0.42). The advisory says this can run code. Reproduced in Playfern with mpv 0.40 on Debian 13 and 0.41 on Fedora 44, and in mpv 0.41 on Ubuntu 26.04. | Playfern checks each address just before mpv opens it. Only the chosen media and web addresses pass, whatever the mpv version. |
+| Low | Distributions may carry a yt-dlp with known holes. | Playfern says so when a web address is opened with one from before 2026.06.09. |
 
 Remaining: mpv 0.42 also made its yt-dlp script stricter about subtitle text and
-durations. Klyro cannot check those on older versions. They need a site whose
+durations. Playfern cannot check those on older versions. They need a site whose
 data passes through yt-dlp unchanged, and no such case is known.
 
 ## Security test of 0.2.0 (2026-12-26)
 
-An attack test of Klyro's own code on one computer, against a local test
+An attack test of Playfern's own code on one computer, against a local test
 server. It was done by Claude, which also wrote the 0.2.0 code, so it is not an
 independent review.
 

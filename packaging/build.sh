@@ -1,17 +1,17 @@
 #!/bin/sh
-# Builds, tests and packages Klyro for the distribution it runs on. Meant for a
+# Builds, tests and packages Playfern for the distribution it runs on. Meant for a
 # throwaway container, as root, since it installs what it needs:
 #   podman run --rm -v "$PWD:/src:ro" -v "$PWD/dist:/out" debian:13 /src/packaging/build.sh
 # The package is left in /out.
 set -eu
 src=$(cd "$(dirname "$0")/.." && pwd)
 out=${OUT:-/out}
-jobs=${KLYRO_JOBS:-$(nproc)}
+jobs=${PLAYFERN_JOBS:-$(nproc)}
 . /etc/os-release
 
 build() { # generator, release
     cmake -S "$src" -B /build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
-        -DKLYRO_PACKAGE_RELEASE="$2"
+        -DPLAYFERN_PACKAGE_RELEASE="$2"
     cmake --build /build --parallel "$jobs"
     ctest --test-dir /build --output-on-failure -j3
     (cd /build && cpack -G "$1")
@@ -39,8 +39,8 @@ fedora)
     ;;
 arch)
     pacman -Syu --noconfirm --needed base-devel cmake ffmpeg mpv qt6-base qt6-declarative qt6-svg qt6-wayland
-    KLYRO_VERSION=$(sed -n 's/^project(Klyro VERSION \([0-9.]*\).*/\1/p' "$src/CMakeLists.txt")
-    export KLYRO_VERSION KLYRO_SOURCE="$src" KLYRO_JOBS="$jobs"
+    PLAYFERN_VERSION=$(sed -n 's/^project(Playfern VERSION \([0-9.]*\).*/\1/p' "$src/CMakeLists.txt")
+    export PLAYFERN_VERSION PLAYFERN_SOURCE="$src" PLAYFERN_JOBS="$jobs"
     # makepkg refuses to run as root.
     id builder >/dev/null 2>&1 || useradd -m builder
     install -d -o builder /build

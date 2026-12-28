@@ -23,6 +23,10 @@ public:
     Session(PlaybackController *playback, Playlist *playlist, const QString &folder, QObject *parent = nullptr);
     ~Session() override;
 
+    // Moves what the player saved under its former name, unless there is
+    // something under the new one already.
+    static void adoptFolder(const QString &former, const QString &folder);
+
     QString title() const;
     QVariantList bookmarks() const;
     QVariantList recent() const;
