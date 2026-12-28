@@ -36,12 +36,14 @@ foreach(file ${PLAYFERN_QML})
     get_filename_component(name ${file} NAME)
     set_source_files_properties(${file} PROPERTIES QT_RESOURCE_ALIAS ${name})
 endforeach()
+set_source_files_properties(share/playfern.svg PROPERTIES QT_RESOURCE_ALIAS playfern.svg)
 qt_add_qml_module(playferncore
     URI Playfern
     VERSION 1.0
     OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Playfern
     ${PLAYFERN_QML_OPTIONS}
     QML_FILES ${PLAYFERN_QML}
+    RESOURCES share/playfern.svg
     SOURCES
         src/DesktopIntegration.cpp src/DesktopIntegration.h
         src/FilePicker.cpp src/FilePicker.h
@@ -58,7 +60,6 @@ target_link_libraries(playferncore PUBLIC
 
 qt_add_executable(playfern src/main.cpp)
 target_compile_definitions(playfern PRIVATE PLAYFERN_VERSION="${PROJECT_VERSION}")
-qt_add_resources(playfern icon PREFIX / BASE share FILES share/playfern.svg)
 target_link_libraries(playfern PRIVATE playferncore playferncoreplugin)
 
 enable_testing()
