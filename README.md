@@ -1,6 +1,6 @@
 # Klyro
 
-A media player for Linux in the spirit of PotPlayer: a compact dark window,
+A compact, keyboard-friendly media player for Linux: a dark window,
 a right-click menu for everything, a playlist beside the video, and a key for
 every action. Built with Qt 6 and libmpv.
 

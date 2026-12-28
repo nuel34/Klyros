@@ -45,6 +45,8 @@ in README.md.
   filter graphs.
 - Web addresses are never written to the history, as they can hold tokens.
 - Changes go through a branch and a pull request (CONTRIBUTING.md).
+- Describe Klyro by what it does. Do not name or compare it to other players in the
+  docs, app, store text or releases, and never copy their icons, skins or text.
 - `main` only accepts a pull request that CodeQL (GitHub's default setup) has scanned.
 - Release: raise the version in `CMakeLists.txt`, merge, then tag `main` as `v<version>`.
 

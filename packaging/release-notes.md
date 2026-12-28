@@ -1,4 +1,4 @@
-A media player for Linux in the spirit of PotPlayer, built with Qt 6 and libmpv.
+A compact, keyboard-friendly media player for Linux, built with Qt 6 and libmpv.
 
 | System | File | Install |
 |---|---|---|
