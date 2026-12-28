@@ -1,0 +1,6 @@
+<!-- A fern leaf in the shape of a play button. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <linearGradient id="fern" x2="1" y2="1"><stop stop-color="#b4f04a"/><stop offset="1" stop-color="#17a34a"/></linearGradient>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#fern)"/>
+  <path fill="#07210f" stroke="#07210f" stroke-width="4" stroke-linejoin="round" d="M38.0 52.2L38.0 28.0L48.2 33.7ZM55.0 37.6L66.5 44.0L58.0 59.5L43.0 59.5ZM73.4 47.9L94.0 59.5L67.0 59.5ZM38.0 75.8L38.0 100.0L48.2 94.3ZM55.0 90.4L66.5 84.0L58.0 68.5L43.0 68.5ZM73.4 80.1L94.0 68.5L67.0 68.5Z"/>
+</svg>

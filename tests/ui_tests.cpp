@@ -12,7 +12,7 @@
 #include <QtQml/qqmlextensionplugin.h>
 #include <QtTest>
 
-Q_IMPORT_QML_PLUGIN(KlyroPlugin)
+Q_IMPORT_QML_PLUGIN(PlayfernPlugin)
 
 // Drives the real window with keys and clicks. Any QML warning is a failure.
 class UiTests : public QObject
@@ -31,10 +31,10 @@ class UiTests : public QObject
     QVariant state(const char *name) const { return m_player->state()->value(QString::fromLatin1(name)); }
     QString osd() const { return m_window->findChild<QQuickItem *>("osd")->property("text").toString(); }
     void press(Qt::Key key, Qt::KeyboardModifiers modifiers = {}) { QTest::keyClick(m_window, key, modifiers); }
-    // Set KLYRO_SHOTS to a folder to look at the window in each state.
+    // Set PLAYFERN_SHOTS to a folder to look at the window in each state.
     void shot(const QString &name)
     {
-        const QString folder = qEnvironmentVariable("KLYRO_SHOTS");
+        const QString folder = qEnvironmentVariable("PLAYFERN_SHOTS");
         if (folder.isEmpty())
             return;
         QTest::qWait(150);
@@ -61,7 +61,7 @@ private slots:
             {"playback", QVariant::fromValue(m_player)}, {"playlist", QVariant::fromValue(m_playlist)},
             {"session", QVariant::fromValue(m_session)}, {"picker", QVariant::fromValue(m_picker)},
             {"thumbnails", QVariant::fromValue(m_thumbnails)}});
-        m_engine->loadFromModule("Klyro", "Main");
+        m_engine->loadFromModule("Playfern", "Main");
         QVERIFY(!m_engine->rootObjects().isEmpty());
         m_window = qobject_cast<QQuickWindow *>(m_engine->rootObjects().constFirst());
         QVERIFY(QTest::qWaitForWindowExposed(m_window));

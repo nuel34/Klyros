@@ -27,6 +27,34 @@ private slots:
         QVERIFY(QFile::copy(m_media.filePath("episode 2.mkv"), m_media.filePath("episode 1.mkv")));
     }
 
+    // The player was called Klyro until 0.2.1.
+    void settingsOfTheFormerNameAreKept()
+    {
+        QTemporaryDir config;
+        const QString former = config.filePath("klyro");
+        const QString folder = config.filePath("playfern");
+        Session::adoptFolder(former, folder); // Nothing to take over.
+        QVERIFY(!QFileInfo::exists(folder));
+
+        const auto write = [](const QString &path, const QByteArray &text) {
+            QFile file(path);
+            return QDir().mkpath(QFileInfo(path).path()) && file.open(QIODevice::WriteOnly) && file.write(text) == text.size();
+        };
+        const auto read = [](const QString &path) {
+            QFile file(path);
+            return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+        };
+        QVERIFY(write(former + "/history.json", "old"));
+        Session::adoptFolder(former, folder);
+        QCOMPARE(read(folder + "/history.json"), QByteArray("old"));
+        QVERIFY(!QFileInfo::exists(former));
+
+        // What is there under the new name is never replaced.
+        QVERIFY(write(former + "/history.json", "older"));
+        Session::adoptFolder(former, folder);
+        QCOMPARE(read(folder + "/history.json"), QByteArray("old"));
+    }
+
     void playlistOrder()
     {
         const QStringList media = Playlist::folderMedia(m_media.path());

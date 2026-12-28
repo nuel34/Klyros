@@ -1,4 +1,4 @@
-# Klyro
+# Playfern
 
 A compact, keyboard-friendly media player for Linux: a dark window,
 a right-click menu for everything, a playlist beside the video, and a key for
@@ -21,8 +21,8 @@ every action. Built with Qt 6 and libmpv.
   keep it updated.
 - **Desktop**: media keys, and the screen stays on while a video plays.
 
-Pictures are saved in `Pictures/Klyro`. Settings and history are in
-`~/.config/klyro`; history can be turned off or cleared under Preferences.
+Pictures are saved in `Pictures/Playfern`. Settings and history are in
+`~/.config/playfern`; history can be turned off or cleared under Preferences.
 
 ## Main keys
 
@@ -47,15 +47,18 @@ F1 shows the full list in the player.
 
 ## Install
 
-Packages are on the [releases page](https://github.com/nuel34/Klyros/releases),
+Packages are on the [releases page](https://github.com/nuel34/Playfern/releases),
 for 64-bit Intel and AMD computers. Download the one for your system, then:
 
 ```sh
-sudo apt install ./klyro_*debian13_amd64.deb        # Debian 13
-sudo apt install ./klyro_*ubuntu26.04_amd64.deb     # Ubuntu 26.04
-sudo dnf install ./klyro-*.fc44.x86_64.rpm          # Fedora 44
-sudo pacman -U klyro-*-x86_64.pkg.tar.zst           # Arch, fully updated
+sudo apt install ./playfern_*debian13_amd64.deb     # Debian 13
+sudo apt install ./playfern_*ubuntu26.04_amd64.deb  # Ubuntu 26.04
+sudo dnf install ./playfern-*.fc44.x86_64.rpm       # Fedora 44
+sudo pacman -U playfern-*-x86_64.pkg.tar.zst        # Arch, fully updated
 ```
+
+Playfern was called Klyro until 0.2.1. Its package takes the place of Klyro's, and your
+settings and history come along.
 
 Older releases such as Ubuntu 24.04 have a Qt that is too old. Fedora's own
 FFmpeg leaves out some formats, H.264 among them; RPM Fusion has the full one.
@@ -83,13 +86,13 @@ show how. Pushing a tag such as `v0.2.0` publishes a release.
 ## Develop and test
 
 ```sh
-cmake -S . -B build-dev -DCMAKE_BUILD_TYPE=Debug -DKLYRO_COMPILE_QML=OFF
+cmake -S . -B build-dev -DCMAKE_BUILD_TYPE=Debug -DPLAYFERN_COMPILE_QML=OFF
 cmake --build build-dev -j && ctest --test-dir build-dev -j2 --output-on-failure
 ```
 
 The tests make their own clip with `ffmpeg` and run without a display or sound.
 They have no OpenGL there, so after a change to drawing also run
-`build-dev/render_tests` on a desktop: it checks that video really appears. `KLYRO_SHOTS=<folder>` makes the interface test save pictures of it.
+`build-dev/render_tests` on a desktop: it checks that video really appears. `PLAYFERN_SHOTS=<folder>` makes the interface test save pictures of it.
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the change workflow.
 
 ## License

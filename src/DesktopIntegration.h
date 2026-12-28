@@ -50,8 +50,8 @@ public:
     explicit MprisRoot(DesktopIntegration *desktop) : QDBusAbstractAdaptor(desktop), m_desktop(desktop) {}
     bool yes() const { return true; }
     bool no() const { return false; }
-    QString identity() const { return QStringLiteral("Klyro"); }
-    QString desktopEntry() const { return QStringLiteral("klyro"); }
+    QString identity() const { return QStringLiteral("Playfern"); }
+    QString desktopEntry() const { return QStringLiteral("playfern"); }
     QStringList schemes() const { return {QStringLiteral("file"), QStringLiteral("http"), QStringLiteral("https")}; }
     QStringList mimeTypes() const { return {}; }
 

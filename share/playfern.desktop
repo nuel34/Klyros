@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=Klyro
+Name=Playfern
 GenericName=Media Player
 Comment=Play videos and music
-Exec=klyro %U
-Icon=klyro
+Exec=playfern %U
+Icon=playfern
 Terminal=false
 Categories=AudioVideo;Audio;Video;Player;
 Keywords=video;movie;music;player;subtitles;
 MimeType=video/mp4;video/x-matroska;video/webm;video/quicktime;video/x-msvideo;video/mpeg;video/mp2t;video/x-flv;video/x-ms-wmv;video/3gpp;video/ogg;audio/mpeg;audio/flac;audio/mp4;audio/ogg;audio/x-wav;audio/x-opus+ogg;audio/x-vorbis+ogg;audio/x-mpegurl;application/vnd.apple.mpegurl;
-StartupWMClass=klyro
+StartupWMClass=playfern
