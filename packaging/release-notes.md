@@ -10,6 +10,12 @@ A compact, keyboard-friendly media player for Linux, built with Qt 6 and libmpv.
 64-bit Intel and AMD only. Older systems such as Ubuntu 24.04 have a Qt that is
 too old. On Fedora, H.264 and some other formats need FFmpeg from RPM Fusion.
 
+## Security
+
+0.2.1 closes a way for a malicious web page to open files on the computer through
+mpv before 0.42 (CVE-2026-123095), which Debian 13, Ubuntu 26.04 and Fedora 44
+still had at its release. Update if you open web addresses in Klyro.
+
 ## Checking a download
 
 The packages are signed with the key in `klyro-signing-key.asc`. Its fingerprint is

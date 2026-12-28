@@ -35,6 +35,7 @@ in README.md.
 - Listing audio devices opens PipeWire. Where it is installed but not running,
   libpipewire can deadlock while closing and hang mpv (seen on Ubuntu 26.04).
   The tests avoid it; the player itself cannot.
+- `QQmlPropertyMap::valueChanged` is not sent for changes made in C++.
 - `QCollator` ignores numeric order in the C locale.
 
 ## Policies
@@ -43,6 +44,8 @@ in README.md.
 - Only local files and http/https addresses open, also from playlists and D-Bus
   (`Playlist::isWebAddress`). mpv knows other schemes that read devices or build
   filter graphs.
+- mpv opens the entries of a web page's playlist by itself. The `on_load` hook in
+  `PlaybackController` checks each one, as mpv before 0.42 did not (CVE-2026-123095).
 - Web addresses are never written to the history, as they can hold tokens.
 - Changes go through a branch and a pull request (CONTRIBUTING.md).
 - Describe Klyro by what it does. Do not name or compare it to other players in the

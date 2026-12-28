@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(Klyro VERSION 0.2.0 LANGUAGES CXX
+project(Klyro VERSION 0.2.1 LANGUAGES CXX
     DESCRIPTION "Media player for Linux with a playlist, previews and a key for every action"
     HOMEPAGE_URL "https://github.com/nuel34/Klyros")
 
