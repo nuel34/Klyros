@@ -58,7 +58,7 @@ sudo pacman -U klyro-*-x86_64.pkg.tar.zst           # Arch, fully updated
 
 Older releases such as Ubuntu 24.04 have a Qt that is too old. Fedora's own
 FFmpeg leaves out some formats, H.264 among them; RPM Fusion has the full one.
-The packages are not signed; `SHA256SUMS` lists their checksums.
+Releases after 0.2.0 are signed; the release notes tell how to check a download.
 
 ## Build
 
