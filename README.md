@@ -1,8 +1,23 @@
+<div align="center">
+
+<img src="share/playfern.svg" alt="The Playfern logo: a fern leaf in the shape of a play button" width="128" height="128">
+
 # Playfern
 
-A compact, keyboard-friendly media player for Linux: a dark window,
-a right-click menu for everything, a playlist beside the video, and a key for
-every action. Built with Qt 6 and libmpv.
+**A compact, keyboard-friendly media player for Linux**
+
+A dark window, a right-click menu for everything, a playlist beside the video,<br>
+and a key for every action. Built with Qt 6 and libmpv.
+
+[![Release](https://img.shields.io/github/v/release/nuel34/Playfern?color=17a34a)](https://github.com/nuel34/Playfern/releases/latest)
+[![Licence](https://img.shields.io/github/license/nuel34/Playfern?color=17a34a)](LICENSE)
+![Linux](https://img.shields.io/badge/platform-Linux-17a34a)
+
+[**Download**](https://github.com/nuel34/Playfern/releases/latest) · [Features](#what-it-does) · [Keys](#main-keys) · [Install](#install) · [Build](#build)
+
+<img src="docs/screenshot.png" alt="Playfern playing a video" width="820">
+
+</div>
 
 ## What it does
 
