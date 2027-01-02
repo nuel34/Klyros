@@ -15,9 +15,8 @@ too old. On Fedora, H.264 and some other formats need FFmpeg from RPM Fusion.
 This is a security update, so please install it.
 
 - **Old yt-dlp:** web pages are looked up with `yt-dlp`, and versions from before 2026.06.09 have
-  known security holes. Playfern used to warn about them, and now it does not use them. Direct
-  streams still play. The same goes for one that does not tell its version. If you see the message,
-  update `yt-dlp`.
+  known security holes. Playfern used to warn about them. Now it does not use them, nor one that
+  does not tell its version. Direct streams still play. If you see the message, update `yt-dlp`.
 - **Settings:** other users of the computer could read the settings file while Playfern was open.
 - The logo shows when nothing is playing.
 
