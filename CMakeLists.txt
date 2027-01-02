@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(Playfern VERSION 0.3.0 LANGUAGES CXX
+project(Playfern VERSION 0.3.1 LANGUAGES CXX
     DESCRIPTION "Media player for Linux with a playlist, previews and a key for every action"
     HOMEPAGE_URL "https://github.com/nuel34/Playfern")
 
