@@ -85,6 +85,8 @@ signals:
     void stopping(); // While the position is still known.
     void loadFailed(const QString &message);
     void errorOccurred(const QString &message);
+    // It is from `year`, or 0 if it does not tell its version.
+    void ytDlpRefused(int year);
     void screenshotSaved(const QString &path);
 
 private:
@@ -95,8 +97,16 @@ private:
     void sendLoad(double startAt);
     bool mayOpen(const QString &address) const;
     void checkAddress(quint64 hook);
+    void checkYtDlp();
+    void ytDlpChecked(const QByteArray &version);
+    void openWithoutYtDlp();
+
+    enum class YtDlp { Unchecked, Checking, Decided };
 
     mpv_handle *m_mpv = nullptr;
+    QString m_ytDlpPath; // Empty without one.
+    YtDlp m_ytDlp = YtDlp::Unchecked;
+    quint64 m_waitingHook = 0;
     QQmlPropertyMap *m_state;
     QSet<QString> m_adjusted; // Shown before mpv confirms them.
     bool m_hasVideo = false;

@@ -1,11 +1,8 @@
 #include "Session.h"
 
-#include <QDate>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QProcess>
-#include <QStandardPaths>
 
 namespace {
 
@@ -26,8 +23,14 @@ Session::Session(PlaybackController *playback, Playlist *playlist, const QString
     , m_settings(folder + QStringLiteral("/settings.ini"), QSettings::IniFormat)
     , m_history(folder + QStringLiteral("/history.json"))
 {
+    keepPrivate();
     restoreSettings();
 
+    connect(playback, &PlaybackController::ytDlpRefused, this, [this](int year) {
+        emit notice(year > 0
+            ? tr("Your yt-dlp is from %1 and has known security holes, so it is not used. Please update it").arg(year)
+            : tr("Your yt-dlp does not tell its version, so it is not used. Please install it again"));
+    });
     connect(playback, &PlaybackController::mediaLoaded, this, [this] {
         m_failures = 0;
         for (const QString &subtitle : std::as_const(m_pendingSubtitles))
@@ -74,7 +77,17 @@ Session::~Session()
     rememberPosition();
     storeSettings();
     m_settings.sync();
-    QFile::setPermissions(m_settings.fileName(), QFile::ReadOwner | QFile::WriteOwner);
+}
+
+// Qt keeps the permissions of a settings file it finds, but makes a new one
+// readable by everyone. So the file is there, and private, before it is filled.
+void Session::keepPrivate()
+{
+    QFile file(m_settings.fileName());
+    const QFile::Permissions own = QFile::ReadOwner | QFile::WriteOwner;
+    QDir().mkpath(QFileInfo(file).path());
+    if (!file.open(QIODevice::NewOnly | QIODevice::WriteOnly, own) && file.exists())
+        file.setPermissions(own);
 }
 
 void Session::adoptFolder(const QString &former, const QString &folder)
@@ -219,34 +232,9 @@ void Session::play(int row)
     const double resume = m_rememberHistory ? m_history.resumePosition(media) : 0;
     m_playlist->setCurrent(row);
     m_playback->load(media, resume);
-    if (Playlist::isWebAddress(media))
-        checkYtDlp();
     if (resume > 0)
         emit notice(tr("Resumed where you left off. Press Home to start over"));
     emit bookmarksChanged();
-}
-
-// Web pages are looked up with yt-dlp, which some distributions keep for years.
-void Session::checkYtDlp()
-{
-    const QString program = QStandardPaths::findExecutable(QStringLiteral("yt-dlp"));
-    if (m_ytDlpChecked || program.isEmpty())
-        return;
-    m_ytDlpChecked = true;
-    auto *process = new QProcess(this);
-    connect(process, &QProcess::finished, this, [this, process] {
-        const QString version = QString::fromLatin1(process->readAllStandardOutput()).trimmed().left(10);
-        const QDate date = QDate::fromString(version, QStringLiteral("yyyy.MM.dd"));
-        // The first release without CVE-2026-50023 and the holes before it.
-        if (date.isValid() && date < QDate(2026, 6, 9))
-            emit notice(tr("Your yt-dlp is from %1 and has known security holes. Please update it").arg(date.year()));
-        process->deleteLater();
-    });
-    connect(process, &QProcess::errorOccurred, process, [process](QProcess::ProcessError error) {
-        if (error == QProcess::FailedToStart)
-            process->deleteLater();
-    });
-    process->start(program, {QStringLiteral("--ignore-config"), QStringLiteral("--version")});
 }
 
 void Session::next()

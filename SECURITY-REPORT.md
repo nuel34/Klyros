@@ -7,6 +7,15 @@ Playfern was called Klyro until version 0.2.1.
 > **This first review covers 0.1.0 only.** Version 0.2.0 was tested separately;
 > see the next section.
 
+## Update after 0.3.0 (2027-01-01)
+
+A review of the source, also done by Claude.
+
+| Severity | Finding | Fix |
+|---|---|---|
+| Low | Playfern warned about a yt-dlp with known holes, but still gave it the page. It said nothing about one that did not tell its version, and mpv could turn to another program, such as `youtube-dl`. | The version is checked before yt-dlp gets its first page. One from before 2026.06.09, or of unknown age, is not used. Direct streams still play. Nothing but `yt-dlp` is used. |
+| Low | `settings.ini` was readable by other users of the computer until Playfern was closed. | It is private from the start. |
+
 ## Update for 0.2.1 (2026-12-28)
 
 A check of Playfern's libraries against public vulnerability lists, also done by Claude.

@@ -1,9 +1,12 @@
 #include "PlaybackController.h"
 
+#include <QDate>
 #include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
+#include <QProcess>
 #include <QStandardPaths>
+#include <QTimer>
 
 #include <clocale>
 #include <cmath>
@@ -87,6 +90,7 @@ PlaybackController::PlaybackController(const QString &audioOutput, QObject *pare
         return;
 
     const QByteArray ao = audioOutput.toUtf8();
+    m_ytDlpPath = QStandardPaths::findExecutable(QStringLiteral("yt-dlp"));
     const struct Option {
         const char *name;
         const char *value;
@@ -108,8 +112,9 @@ PlaybackController::PlaybackController(const QString &audioOutput, QObject *pare
         {"osd-level", "0"},
         {"input-default-bindings", "no"},
         {"input-vo-keyboard", "no"},
-        // Web pages are resolved with yt-dlp, only for addresses the user opens.
-        {"ytdl", "yes"},
+        // Web pages are resolved with yt-dlp, only for addresses the user opens,
+        // and not before checkYtDlp() has found it safe.
+        {"ytdl", m_ytDlpPath.isEmpty() ? "no" : "yes"},
         // A stream's own parts may only come from the web, never from this computer.
         {"demuxer-lavf-o", "protocol_whitelist=[http,https,tcp,tls,crypto,data,httpproxy]"},
         // Subtitles beside a file are opened by themselves, so nothing may refer
@@ -121,6 +126,25 @@ PlaybackController::PlaybackController(const QString &audioOutput, QObject *pare
     for (const Option &option : options) {
         if (mpv_set_option_string(m_mpv, option.name, option.value) < 0) {
             qWarning("libmpv rejected the required option '%s'", option.name);
+            mpv_destroy(m_mpv);
+            m_mpv = nullptr;
+            return;
+        }
+    }
+    // Only the program that is checked: mpv would also try others, as youtube-dl.
+    if (!m_ytDlpPath.isEmpty()) {
+        QByteArray name("ytdl_hook-ytdl_path");
+        QByteArray path = QFile::encodeName(m_ytDlpPath);
+        char *names[] = {name.data()};
+        mpv_node value{};
+        value.format = MPV_FORMAT_STRING;
+        value.u.string = path.data();
+        mpv_node_list list{1, &value, names};
+        mpv_node map{};
+        map.format = MPV_FORMAT_NODE_MAP;
+        map.u.list = &list;
+        if (mpv_set_option(m_mpv, "script-opts", MPV_FORMAT_NODE, &map) < 0) {
+            qWarning("libmpv rejected the path of yt-dlp");
             mpv_destroy(m_mpv);
             m_mpv = nullptr;
             return;
@@ -369,7 +393,63 @@ void PlaybackController::checkAddress(quint64 hook)
             mpv_command_string(m_mpv, "stop");
     }
     mpv_free(address);
-    mpv_hook_continue(m_mpv, hook);
+    // mpv's yt-dlp script comes next, so it is kept waiting until yt-dlp is known
+    // to be safe. It leaves the files of this computer alone.
+    if (m_ytDlp == YtDlp::Decided || m_ytDlpPath.isEmpty() || m_mediaPath.startsWith(u'/')) {
+        mpv_hook_continue(m_mpv, hook);
+        return;
+    }
+    m_waitingHook = hook;
+    if (m_ytDlp == YtDlp::Unchecked)
+        checkYtDlp();
+}
+
+// Some distributions keep a yt-dlp for years.
+void PlaybackController::checkYtDlp()
+{
+    m_ytDlp = YtDlp::Checking;
+    auto *process = new QProcess(this);
+    connect(process, &QProcess::finished, this, [this, process] {
+        ytDlpChecked(process->readAllStandardOutput());
+        process->deleteLater();
+    });
+    connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            ytDlpChecked({});
+            process->deleteLater();
+        }
+    });
+    // One that hangs must not keep the player waiting for ever.
+    QTimer::singleShot(20000, process, &QProcess::kill);
+    process->start(m_ytDlpPath, {QStringLiteral("--ignore-config"), QStringLiteral("--version")});
+}
+
+void PlaybackController::ytDlpChecked(const QByteArray &version)
+{
+    const QDate date = QDate::fromString(QString::fromLatin1(version.trimmed().left(10)), QStringLiteral("yyyy.MM.dd"));
+    // The first release without CVE-2026-50023 and the holes before it.
+    if (date.isValid() && date >= QDate(2026, 6, 9)) {
+        m_ytDlp = YtDlp::Decided;
+        mpv_hook_continue(m_mpv, m_waitingHook);
+        return;
+    }
+    emit ytDlpRefused(date.isValid() ? date.year() : 0);
+    mpv_set_property_string(m_mpv, "ytdl", "no");
+    openWithoutYtDlp();
+}
+
+// mpv ends its script in its own time, and the script would still run yt-dlp
+// until then. A message can't be delivered once it has gone. Direct streams
+// play without it.
+void PlaybackController::openWithoutYtDlp()
+{
+    const char *message[] = {"script-message-to", "ytdl_hook", "playfern-still-there", nullptr};
+    if (mpv_command(m_mpv, message) >= 0) {
+        QTimer::singleShot(10, this, &PlaybackController::openWithoutYtDlp);
+        return;
+    }
+    m_ytDlp = YtDlp::Decided;
+    mpv_hook_continue(m_mpv, m_waitingHook);
 }
 
 void PlaybackController::rendererReady()

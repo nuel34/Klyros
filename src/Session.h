@@ -60,7 +60,7 @@ private:
     static QStringList fromUrls(const QList<QUrl> &urls);
     QStringList expand(const QStringList &items, QStringList *subtitles) const;
     void rememberPosition();
-    void checkYtDlp();
+    void keepPrivate();
     void restoreSettings();
     void storeSettings();
 
@@ -72,5 +72,4 @@ private:
     QStringList m_pendingSubtitles;
     bool m_rememberHistory = true;
     int m_failures = 0;
-    bool m_ytDlpChecked = false;
 };
