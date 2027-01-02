@@ -259,19 +259,92 @@ private slots:
         }
     }
 
-    void oldYtDlpIsReported()
+    // Only asked for its version, and never given the page. A direct stream needs
+    // no yt-dlp and still plays.
+    void unsafeYtDlpIsNotUsed_data()
     {
-        for (const bool old : {true, false}) {
-            FakeYtDlp ytDlp(old ? "echo 2025.04.30\n" : "echo 2026.06.09\n");
+        QTest::addColumn<QString>("version");
+        QTest::addColumn<QString>("notice");
+        QTest::newRow("old") << "echo 2025.04.30" << "security holes";
+        QTest::newRow("just too old") << "echo 2026.06.08" << "security holes";
+        QTest::newRow("unknown") << "echo custom build" << "does not tell its version";
+        QTest::newRow("silent") << "exit 1" << "does not tell its version";
+        QTest::newRow("safe") << "echo 2026.06.09" << QString();
+        QTest::newRow("safe nightly") << "echo 2026.06.09.232911" << QString();
+    }
+    void unsafeYtDlpIsNotUsed()
+    {
+        QFETCH(QString, version);
+        QFETCH(QString, notice);
+        QFile clip(m_folder.filePath("private.mkv"));
+        QVERIFY(clip.open(QIODevice::ReadOnly));
+        const QByteArray body = clip.readAll();
+        m_replies["/clip.mkv"] = "HTTP/1.1 200 OK\r\nContent-Type: video/x-matroska\r\nContent-Length: "
+            + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body;
+
+        // The version comes late, so that a page could get ahead of it.
+        FakeYtDlp ytDlp("case \"$*\" in *--version*) sleep 0.5; " + version + "; exit ;; esac\nexit 1\n");
+        PlaybackController player("null");
+        Playlist list;
+        Session session(&player, &list, m_folder.filePath("config"));
+        QStringList notices;
+        connect(&session, &Session::notice, this, [&](const QString &text) { notices.append(text); });
+        QVERIFY(session.openAddress(canary("nothing-here")));
+        QTRY_VERIFY_WITH_TIMEOUT(notices.join(' ').contains("Cannot play"), 10000);
+        if (notice.isEmpty()) {
+            QVERIFY2(ytDlp.calls().contains("/nothing-here"), qPrintable(ytDlp.calls()));
+            QVERIFY2(!notices.join(' ').contains("yt-dlp"), qPrintable(notices.join(' ')));
+        } else {
+            QCOMPARE(ytDlp.calls().trimmed(), QString("--ignore-config --version"));
+            QVERIFY2(notices.join(' ').contains(notice), qPrintable(notices.join(' ')));
+        }
+
+        QVERIFY(session.openAddress(canary("clip.mkv")));
+        QTRY_VERIFY_WITH_TIMEOUT(player.state()->value("file_format").toString().contains("mkv"), 10000);
+        QCOMPARE(ytDlp.calls().count("--version"), 1);
+    }
+
+    // mpv would go on to other programs when yt-dlp is not there.
+    void otherDownloadersAreNotUsed()
+    {
+        QTemporaryDir bin;
+        const QByteArray path = qgetenv("PATH");
+        QFile other(bin.filePath("youtube-dl"));
+        QVERIFY(other.open(QIODevice::WriteOnly));
+        other.write(("#!/bin/sh\necho x > '" + bin.filePath("called") + "'\n").toUtf8());
+        other.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+        other.close();
+        qputenv("PATH", bin.path().toUtf8());
+        PlaybackController player("null");
+        Playlist list;
+        Session session(&player, &list, m_folder.filePath("config"));
+        QStringList notices;
+        connect(&session, &Session::notice, this, [&](const QString &text) { notices.append(text); });
+        session.openAddress(canary("nothing-here"));
+        const bool failed = QTest::qWaitFor([&] { return notices.join(' ').contains("Cannot play"); }, 10000);
+        qputenv("PATH", path);
+        QVERIFY(failed);
+        QVERIFY(!QFile::exists(bin.filePath("called")));
+    }
+
+    // Also while the player runs, and when an earlier version left them open.
+    void settingsArePrivateFromTheStart()
+    {
+        const QString file = m_folder.filePath("config-start/settings.ini");
+        const auto isPrivate = [&file] {
+            return QFile::exists(file)
+                && !(QFile::permissions(file) & (QFile::ReadGroup | QFile::ReadOther | QFile::WriteGroup | QFile::WriteOther));
+        };
+        for (int run = 0; run < 2; ++run) {
             PlaybackController player("null");
             Playlist list;
-            Session session(&player, &list, m_folder.filePath("config"));
-            QStringList notices;
-            connect(&session, &Session::notice, this, [&](const QString &text) { notices.append(text); });
-            session.openAddress(canary("missing"));
-            QTRY_VERIFY(ytDlp.calls().contains("--version"));
-            QTest::qWait(400);
-            QCOMPARE(notices.join(' ').contains("security holes"), old);
+            Session session(&player, &list, QFileInfo(file).path());
+            QVERIFY(isPrivate());
+            session.saveSetting("test", run);
+            QTRY_VERIFY(QSettings(file, QSettings::IniFormat).value("interface/test").toInt() == run);
+            QTest::qWait(300);
+            QVERIFY(isPrivate());
+            QVERIFY(QFile::setPermissions(file, QFile::ReadOwner | QFile::WriteOwner | QFile::ReadGroup | QFile::ReadOther));
         }
     }
 
