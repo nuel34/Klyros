@@ -10,14 +10,19 @@ A compact, keyboard-friendly media player for Linux, built with Qt 6 and libmpv.
 64-bit Intel and AMD only. Older systems such as Ubuntu 24.04 have a Qt that is
 too old. On Fedora, H.264 and some other formats need FFmpeg from RPM Fusion.
 
-## New name
+## New in this version
 
-Klyro is now Playfern, with a new icon. The package takes the place of Klyro's, and your
-settings and history come along. Pictures are now saved in `Pictures/Playfern`. If you made
-Klyro your default player, choose Playfern once.
+This is a security update, so please install it.
 
-If you still have Klyro 0.2.0, update: 0.2.1 closed a way for a malicious web page to open
-files on the computer (CVE-2026-123095).
+- **Old yt-dlp:** web pages are looked up with `yt-dlp`, and versions from before 2026.06.09 have
+  known security holes. Playfern used to warn about them, and now it does not use them. Direct
+  streams still play. The same goes for one that does not tell its version. If you see the message,
+  update `yt-dlp`.
+- **Settings:** other users of the computer could read the settings file while Playfern was open.
+- The logo shows when nothing is playing.
+
+Playfern was called Klyro until version 0.2.1. The package takes the place of Klyro's, and your
+settings and history come along.
 
 ## Checking a download
 
